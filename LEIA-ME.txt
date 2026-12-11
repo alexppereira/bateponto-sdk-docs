@@ -1,27 +1,15 @@
-BatePonto SDK Android e iOS - documentação do integrador
+BatePonto SDK · Guia do integrador
 
-iOS · Flutter · 0.2.5
-Abra ios.html ou GUIA-IOS.md. Os exemplos Swift e Dart ficam em exemplos/ios.
-O ZIP binário para iPhone é fornecido separadamente pela equipe de integração.
+Abra index.html e escolha a trilha do seu aplicativo.
+- Android nativo · Kotlin ou Java
+- Flutter para Android · ponte Kotlin
+- Flutter para iOS · ponte Swift
 
-ANDROID · COMECE AQUI
-Abra guia-rapido.html no navegador ou BatePonto-SDK-Guia-Rapido.pdf.
-O guia rápido reúne preparação, integração Android/Flutter e validação em 5 etapas.
-GUIA-RAPIDO.md contém o mesmo conteúdo em Markdown.
+O menu, a busca e os exemplos funcionam offline. Mantenha os arquivos juntos.
+GUIA.md contém a referência para as duas plataformas em Markdown.
+O guia rápido e os PDFs existentes cobrem a referência Android 0.2.2.
+GUIA-IOS.md contém as instruções de Flutter para iOS 0.2.5.
+Os exemplos Swift e Dart da trilha iOS ficam em exemplos/ios.
 
-CONSULTE QUANDO PRECISAR
-index.html é a referência completa, com busca e cópia de código, offline.
-BatePonto-SDK-Guia-do-Integrador.pdf é a referência completa em PDF.
-GUIA.md contém essa referência em Markdown.
-A pasta exemplos contém trechos históricos da revisão 0.1.0, não aplicativos completos;
-use os exemplos atualizados nos guias para a versão 0.2.2.
-A pasta assets contém a demonstração em GIF exibida na referência HTML.
-Mantenha os arquivos juntos para usar os links entre os documentos.
-
-Versão: 0.2.2 - revisão de 02/10/2026.
-O SDK compartilha com o hospedeiro o contexto de usuário, empresa e coletor;
-consulte a seção "Contexto compartilhado" do guia completo.
-Este pacote contém apenas documentação. O SDK binário é fornecido separadamente
-no arquivo bateponto-sdk-android.zip.
-Consulte requisitos, limites e a configuração de Firebase antes de integrar.
-Não é necessário publicar este portal para utilizá-lo.
+Os binários são fornecidos separadamente. Confira o pacote e a versão
+recebidos antes de integrar ou atualizar o aplicativo.

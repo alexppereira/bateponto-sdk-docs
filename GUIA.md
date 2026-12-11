@@ -1,16 +1,16 @@
-# BatePonto SDK para Android
+# BatePonto SDK para Android e iOS
 
-Para integrar no iPhone, consulte o [guia iOS para Flutter](GUIA-IOS.md).
+[Android nativo](#integracao-android) | [Flutter para Android](#integracao-flutter) | [Flutter para iOS](#integracao-flutter-ios)
 
 Integre a experiência do BatePonto ao seu aplicativo, com login, telas e navegação conduzidos pelo próprio módulo.
 
-**Guia do integrador · versão 0.2.2 · 2 de outubro de 2026**
+**Versões documentadas · Android 0.2.2 e iOS 0.2.5**
 
 <a id="visao-geral"></a>
 
 ## Visão geral
 
-O BatePonto SDK é uma distribuição Android binária. Seu aplicativo oferece um ponto de entrada - por exemplo, um botão **Abrir BatePonto** - e o SDK abre uma Activity em tela cheia dentro do mesmo aplicativo. Ao sair pela navegação do BatePonto, o usuário retorna à tela do hospedeiro.
+O BatePonto SDK leva o fluxo de ponto para dentro do seu aplicativo. O hospedeiro oferece um botão para abrir o módulo. O BatePonto conduz o login e a navegação em tela cheia. Ao fechar, o usuário volta ao hospedeiro.
 
 O mesmo SDK foi integrado a exemplos Kotlin nativo e Flutter. O login acontece dentro do BatePonto. A integração não exige Node, Metro ou os fontes React Native do BatePonto no projeto consumidor. Após a restauração da sessão, o SDK pode informar ao hospedeiro os IDs e nomes do usuário, da empresa e do coletor.
 
@@ -34,13 +34,14 @@ O módulo executa **no mesmo processo e pacote Android** do hospedeiro. Uma Acti
 
 - **Android Kotlin ou Java:** configure a dependência e chame `BatePontoSdk.open(Activity)`. Siga [Integração Android](#integracao-android).
 - **Flutter para Android:** configure o módulo Android e encaminhe a ação por `MethodChannel`. Siga [Integração Flutter](#integracao-flutter).
+- **Flutter para iOS:** siga a [integração no Runner](#integracao-flutter-ios).
 - **Hospedeiro que já usa React Native:** esta versão não oferece integração binária direta suportada. Alinhe uma integração específica antes de adotar o pacote.
 
 <a id="requisitos-e-compatibilidade"></a>
 
 ## Requisitos e compatibilidade
 
-Os valores abaixo descrevem a configuração usada nos exemplos. Preserve o identificador, a assinatura e as integrações existentes do seu aplicativo.
+As tabelas abaixo cobrem o Android. Para iPhone, consulte os [requisitos e dependências do Runner](#integracao-flutter-ios). Preserve o identificador, a assinatura e as integrações existentes do seu aplicativo.
 
 | Item | Configuração de referência |
 | --- | --- |
@@ -79,7 +80,7 @@ O runtime embarcado utiliza Expo 55, React Native 0.83.6 e Hermes 0.14.1. Essa i
 
 ## O pacote que você recebe
 
-A distribuição do SDK é o arquivo `bateponto-sdk-android.zip`. Extraia seu conteúdo e mantenha a pasta `maven` inteira:
+A distribuição Android é o arquivo `bateponto-sdk-android.zip`. Extraia seu conteúdo e mantenha a pasta `maven` inteira:
 
 ```text
 bateponto-sdk/
@@ -125,7 +126,7 @@ Confira a versão real em `integracao/bateponto-sdk/build-info.json` e a existê
 
 <a id="integracao-android"></a>
 
-## Integração Android
+## Android nativo
 
 ### 1. Registre o repositório Maven
 
@@ -255,7 +256,7 @@ Instale a variante no dispositivo ARM64 escolhido e toque no botão. Verifique a
 
 <a id="integracao-flutter"></a>
 
-## Integração Flutter
+## Flutter para Android
 
 O Flutter chama uma ponte Kotlin no projeto Android. Essa ponte invoca a mesma API utilizada pelo hospedeiro nativo. Não há pacote Dart do BatePonto para adicionar ao `pubspec.yaml` nesta distribuição.
 
@@ -404,6 +405,88 @@ flutter build apk --release --target-platform android-arm64
 ```
 
 Mudanças de AGP, Gradle ou Java podem exigir ajustes nos demais plugins Flutter do hospedeiro. A integração demonstrada usou as versões da matriz; não atualize todas as dependências indiscriminadamente para resolver um único conflito.
+
+<a id="integracao-flutter-ios"></a>
+
+## Flutter para iOS
+
+A integração no Runner usa a ponte Swift e os mesmos canais Dart do Android.
+
+### 1. Prepare o pacote para iPhone
+
+Use um Mac com Xcode, CocoaPods, um projeto Flutter com target iOS 16.0 ou superior e um iPhone ARM64 habilitado para desenvolvimento. Solicite à equipe de integração o arquivo `bateponto-sdk-ios-0.2.5-iphoneos.zip` e o checksum da mesma entrega. Os binários são distribuídos separadamente deste site.
+
+Na raiz do aplicativo Flutter, com o ZIP nessa pasta, confira o SHA-256 e extraia o conteúdo:
+
+```sh
+shasum -a 256 bateponto-sdk-ios-0.2.5-iphoneos.zip
+unzip bateponto-sdk-ios-0.2.5-iphoneos.zip -d vendor/bateponto-ios
+```
+
+Compare a saída com o checksum fornecido antes de continuar. A pasta extraída deve conter `BatePontoSDK.podspec`, `batepontobrownfield.xcframework` e `hermesvm.xcframework`. Mantenha os três juntos. O pacote inclui o componente de reconhecimento facial. Não é necessário importar o Luxand manualmente. Para rodar em simulador, solicite o pacote específico dessa plataforma.
+
+### 2. Configure CocoaPods e Firebase
+
+No `ios/Podfile`, ajuste a plataforma e acrescente o pod ao **target Runner já existente**. Mantenha os hooks do Flutter, os outros pods e a chamada a `flutter_install_all_ios_pods` que já existe no target. No Xcode, alinhe também o deployment target do Runner.
+
+```ruby
+platform :ios, '16.0'
+
+target 'Runner' do
+  use_frameworks!
+  use_modular_headers!
+  pod 'BatePontoSDK', :path => '../vendor/bateponto-ios'
+  # Preserve aqui a configuração Flutter existente.
+end
+```
+
+A integração validada usa frameworks dinâmicos e resolve pelo CocoaPods **Firebase/RemoteConfig 10.24.0** e **GoogleDataTransport 9.4.1**. Se o app já usa Firebase ou FlutterFire, confira se os plugins aceitam essas versões. Mantenha a inicialização e o projeto Firebase padrão do seu app. O SDK reserva o nome `BatePontoSDK` para sua instância de Remote Config. Não crie uma instância com esse nome no hospedeiro. Vinculação estática e Swift Package Manager não foram homologados.
+
+```sh
+flutter pub get
+(cd ios && pod install)
+open ios/Runner.xcworkspace
+```
+
+### 3. Declare as permissões no Runner
+
+O iOS consulta o `Info.plist` do aplicativo hospedeiro. Configure `ios/Runner/Info.plist` antes de testar os fluxos. Uma descrição ausente pode encerrar o processo quando uma API protegida é chamada. Revise as chaves usadas pelo exemplo e escreva textos que expliquem o uso real no seu app.
+
+| Recurso | Chaves de descrição no Info.plist |
+| --- | --- |
+| Câmera e autenticação por Face ID do sistema | `NSCameraUsageDescription` e `NSFaceIDUsageDescription` |
+| Localização | `NSLocationWhenInUseUsageDescription` e `NSLocationAlwaysAndWhenInUseUsageDescription` |
+| Leitura e gravação de mídia | `NSPhotoLibraryUsageDescription` e `NSPhotoLibraryAddUsageDescription` |
+| Microfone para justificativas de áudio | `NSMicrophoneUsageDescription` |
+| Solicitação de autorização de rastreamento (ATT) | `NSUserTrackingUsageDescription` |
+
+O reconhecimento facial do BatePonto usa a câmera. Face ID é um recurso separado do iOS. Declarar uma descrição no plist não concede a permissão. Teste também com a permissão negada.
+
+### 4. Conecte o botão e o retorno de contexto
+
+Use o [exemplo Swift do AppDelegate](exemplos/ios/AppDelegate.swift) e o [exemplo Dart da tela Flutter](exemplos/ios/main.dart). Ambos mostram o mesmo contrato. Incorpore a ponte ao ciclo de vida existente do seu app. O exemplo Swift pressupõe um `FlutterAppDelegate` cujo controlador raiz é um `FlutterViewController`. Se o app usa cenas ou um engine próprio, registre os canais no mensageiro do engine ativo e apresente a tela a partir do controlador visível. Essa variante requer teste no hospedeiro.
+
+- **Abrir.** O Dart invoca `open` no MethodChannel `com.pontotel.bateponto/sdk`. No Swift, valide `ReactNativeHostManager.canUseEmbeddedFirebase()`, inicialize `ReactNativeHostManager.shared` e apresente `ReactNativeViewController` dentro de um `UINavigationController`. O exemplo adiciona o X que chama `dismiss`. A chamada Dart retorna após solicitar a apresentação, sem aguardar login ou fechamento.
+- **Receber contexto.** Assine o EventChannel `com.pontotel.bateponto/context` antes de abrir. A ponte repassa a notificação nativa `com.pontotel.bateponto.context`. Leia os mapas opcionais `user`, `company` e `collector`, com `id` e `name` quando disponíveis. A interface deve aceitar contexto ausente ou incompleto e cancelar a assinatura em `dispose`.
+- **Proteger dados.** O botão não recebe senha, token nem licença facial. O BatePonto obtém a autorização pelo Bifrost após o login. Evite registrar o conteúdo dos eventos em logs ou analytics do hospedeiro.
+
+### 5. Compile e valide no seu app
+
+No Xcode, abra o workspace, selecione o Runner, configure a assinatura de desenvolvimento e escolha o iPhone. Para compilar em Release pela linha de comando, execute `flutter build ios --release` na raiz do projeto.
+
+1. Abra o SDK, feche pelo X e abra novamente. Confirme que o app volta à tela correta e que fechar não faz logout.
+2. Faça login com uma conta de homologação. Verifique o contexto esperado, a câmera, o reconhecimento facial e a recuperação após negar uma permissão.
+3. Se o app já usa Firebase, confira que o projeto padrão continua o mesmo e teste os recursos do hospedeiro, incluindo push se utilizado.
+
+Na candidata 0.2.5, a abertura e o retorno ao Flutter com Firebase próprio foram verificados no simulador com pacote específico e em iPhone XR com iOS 18.7.12. Login do zero, biometria e entrega de push não foram repetidos nessa revisão.
+
+#### Se a integração falhar
+
+- **CocoaPods não encontra o SDK.** Confira o caminho relativo ao Podfile e se a pasta contém o podspec e os dois XCFrameworks.
+- **CocoaPods informa versões incompatíveis.** Compare o Podfile.lock e as restrições dos plugins com as versões da etapa 2. Alinhe as dependências antes de compilar.
+- **Build de simulador rejeita o framework.** Confira a plataforma do ZIP. O pacote iphoneos destina-se ao aparelho físico.
+- **O botão não abre o módulo.** Em caso de `MissingPluginException`, confira o nome do canal e o registro no engine ativo. Para `firebase_configuration`, verifique se há colisão com o nome reservado. Para `unavailable`, aguarde o encerramento de outra tela modal.
+- **Atualização do SDK.** Extraia o novo pacote em uma pasta limpa, ajuste o caminho do pod, execute `pod update BatePontoSDK` em `ios/` e revise o Podfile.lock. O SDK acompanha uma nova compilação e distribuição do seu aplicativo.
 
 <a id="referencia-da-api"></a>
 
