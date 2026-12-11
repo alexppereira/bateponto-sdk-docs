@@ -1,5 +1,7 @@
 # BatePonto SDK · Guia rápido
 
+Para integrar no iPhone, consulte o [guia iOS para Flutter](GUIA-IOS.md).
+
 Android · 0.2.2 · Prévia de integração · 2 de outubro de 2026
 
 ## Prepare a integração

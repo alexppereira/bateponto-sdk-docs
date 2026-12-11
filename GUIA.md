@@ -1,5 +1,7 @@
 # BatePonto SDK para Android
 
+Para integrar no iPhone, consulte o [guia iOS para Flutter](GUIA-IOS.md).
+
 Integre a experiência do BatePonto ao seu aplicativo, com login, telas e navegação conduzidos pelo próprio módulo.
 
 **Guia do integrador · versão 0.2.2 · 2 de outubro de 2026**

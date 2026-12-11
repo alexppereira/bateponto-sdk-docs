@@ -1,6 +1,10 @@
-BatePonto SDK Android - documentação do integrador
+BatePonto SDK Android e iOS - documentação do integrador
 
-COMECE AQUI
+iOS · Flutter · 0.2.5
+Abra ios.html ou GUIA-IOS.md. Os exemplos Swift e Dart ficam em exemplos/ios.
+O ZIP binário para iPhone é fornecido separadamente pela equipe de integração.
+
+ANDROID · COMECE AQUI
 Abra guia-rapido.html no navegador ou BatePonto-SDK-Guia-Rapido.pdf.
 O guia rápido reúne preparação, integração Android/Flutter e validação em 5 etapas.
 GUIA-RAPIDO.md contém o mesmo conteúdo em Markdown.
